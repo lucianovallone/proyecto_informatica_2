@@ -12,7 +12,7 @@ void Tecla::inicializar() {
 	pinMode(this->pin, INPUT_PULLUP); // <-- Espacio 1
 }
 
-// Devuelve true (verdadero) solo cuando el botón está apretado
+// Devuelve true (verdadero) solo cuando el boton esta apretado
 bool Tecla::estaPresionada() {
 	return (digitalRead(this->pin) == LOW); // <-- Espacio 2
 }
