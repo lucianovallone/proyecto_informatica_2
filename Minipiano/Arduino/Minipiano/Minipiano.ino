@@ -136,7 +136,10 @@ void loop() {
       digitalWrite(LED_LIBRE, LOW);
       digitalWrite(LED_GRABANDO, LOW);
       digitalWrite(LED_REPRODUCIENDO, HIGH);
-      // Aca irá la función para reproducir la melodía
+      if (Serial.available() > 0) {
+        int notaRecibida = Serial.parseInt();
+        int duracionRecibida = Serial.parseInt();
+      }
       break;
   }
 }

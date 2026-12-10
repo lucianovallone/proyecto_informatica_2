@@ -35,31 +35,5 @@ void serialEvent(Serial p) {
       teclas[numTecla].activa = true;
     }
   }
-  // Carga una melodía específica (0, 1, 2...) desde el archivo binario
-ArrayList<int[]> cargarMelodiaBinaria(int melodiaElegida) {
-  ArrayList<int[]> melodiaCargada = new ArrayList<int[]>();
-  int cancionActual = 0;
 
-  try {
-    FileInputStream fis = new FileInputStream(sketchPath("melodias.bin"));
-    DataInputStream dis = new DataInputStream(fis);
-
-    // Leemos mientras queden bytes disponibles en el archivo
-    while (dis.available() > 0) {
-      int nota = dis.readByte();       // Lee 1 byte
-      int duracion = dis.readShort();  // Lee 2 bytes
-
-      if (nota == -2) {
-        cancionActual++; // Terminó una canción, pasamos a la siguiente
-      } else if (___) {  // <-- ¿Qué condición pondrías aquí?
-        melodiaCargada.add(new int[]{nota, duracion});
-      }
-    }
-    dis.close();
-  } catch (IOException e) {
-    println("No se pudo leer el archivo: " + e.getMessage());
-  }
-
-  return melodiaCargada;
-}
 }
