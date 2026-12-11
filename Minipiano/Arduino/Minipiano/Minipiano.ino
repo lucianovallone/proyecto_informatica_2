@@ -37,6 +37,15 @@ Tecla piano[CANT_TECLAS] = {
 NotaGrabada melodia[MAX_NOTAS];
 int indiceNota = 0;
 
+// Usamos estos tipos de datos para aprovehar al maximo el uso de nuestra memoria RAM
+struct Evento {
+  int8_t nota;        // 1 byte (-1 para silencio, 0..12 para teclas)
+  uint16_t duracion;  // 2 bytes (tiempo en milisegundos)
+};
+
+Evento melodiaRAM[100]; // Capacidad para 100 notas o silencios
+int totalEventos = 0;   // Empieza en 0 porque todavía no grabamos nada
+
 // Variables para detectar cambios en las teclas y medir el tiempo
 int teclaSonando = -1; // -1: ninguna apretada
 unsigned long tiempoInicio = 0;
@@ -95,6 +104,16 @@ void tocarYGrabar() {
   }
 }
 
+void enviarMelodiaAPC() {
+  for (int i=0; i<totalEventos; i++) {
+    Serial.print(melodiaRAM[i].nota);
+    Serial.print(",");
+    Serial.println(melodiaRAM[i].duracion);
+  }
+  Serial.println("FIN"); // Avisa a Processing que ya llegaron todas las notas
+  totalEventos = 0;      // Reinicia el contador para la próxima grabación
+}
+
 // Bucle principal con recepción de comandos y máquina de estados
 void loop() {
   // 1. Escuchar si Processing envió una orden de cambio de estado
@@ -114,7 +133,12 @@ void loop() {
       estadoActual = ESTADO_REPRODUCIENDO;
       noTone(PIN_BUZZER);
     }
+    if (comando == 'L' && estadoActual == ESTADO_GRABANDO) {
+      enviarMelodiaAPC();          // 1. Mandamos todo lo grabado a la PC
+      estadoActual = ESTADO_LIBRE; // 2. Cambiamos de estado
+    }
   }
+
 
   // 2. Ejecutar el estado actual
   switch (estadoActual) {
@@ -139,6 +163,14 @@ void loop() {
       if (Serial.available() > 0) {
         int notaRecibida = Serial.parseInt();
         int duracionRecibida = Serial.parseInt();
+        if (notaRecibida==-1) {
+          noTone(PIN_BUZZER);          // Apaga el sonido (silencio)
+          delay(duracionRecibida);    // Espera el tiempo de la pausa
+        } else {
+          tone(PIN_BUZZER, piano[notaRecibida].obtenerFrecuencia()); // Suena la nota
+          delay(duracionRecibida);                    // Espera la duración de la nota
+          noTone(PIN_BUZZER);                          // Corta el sonido al terminar
+        }
       }
       break;
   }
