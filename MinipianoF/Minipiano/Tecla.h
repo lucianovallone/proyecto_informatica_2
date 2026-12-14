@@ -5,8 +5,8 @@
 
 class Tecla {
 private:
-  byte pin;                // Pin del Arduino Mega donde va el pulsador
-  unsigned int frecuencia; // Frecuencia en Hz (ej: Do = 262 Hz)
+  byte pin;     // Pin del Arduino Mega donde va el pulsador
+  unsigned int frecuencia; // Frecuencia en Hz
 
 public:
   Tecla(byte p, unsigned int frec); // Constructor

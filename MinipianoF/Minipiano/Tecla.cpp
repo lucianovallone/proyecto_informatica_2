@@ -17,6 +17,7 @@ unsigned int Tecla::obtenerFrecuencia() {
   return this->frecuencia;
 }
 
+// Funcion para calculo numerico
 void Tecla::cambiarFrecuencia(unsigned int nuevaFrec) {
 	this->frecuencia = nuevaFrec;
 }

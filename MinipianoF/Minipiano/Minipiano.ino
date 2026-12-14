@@ -47,7 +47,7 @@ unsigned long tiempoInicio = 0;
 
 // Variables para Cálculo Numérico (Desplazamiento de octavas con Newton-Raphson)
 const float FREC_BASE_DO4 = 261.6256; // Frecuencia exacta de Do4 (C4) en Hz
-int octavaActual = 0;                 // Rango permitido: -1,12
+int octavaActual = 0;                 // Rango permitido: -1,2
 float razonSemitono = 1.0594631;      // Razón r = 2^(1/12) calculada iterativamente
 int iteracionesNR = 0;                // Cantidad de iteraciones realizadas
 float frecuenciasTeoricas[CANT_TECLAS]; // Guarda los valores exactos en float antes de redondear
@@ -67,14 +67,13 @@ void setup() {
   pinMode(LED_GRABANDO, OUTPUT);
   pinMode(LED_REPRODUCIENDO, OUTPUT);
 
-  for (int i = 0; i < CANT_TECLAS; i++) {
+  for (int i=0; i<CANT_TECLAS; i++) {
     piano[i].inicializar();
   }
-
   actualizarOctava(0);
 }
 
-// Cierra y guarda una nota si el usuario detiene la grabación mientras mantiene una tecla apretada
+// Cierra y guarda una nota si el usuario detiene la grabacion mientras mantiene una tecla apretada
 void cerrarNotaEnCurso() {
   if (teclaSonando != -1) {
     noTone(PIN_BUZZER);
@@ -93,7 +92,7 @@ void cerrarNotaEnCurso() {
 void tocarYGrabar() {
   int teclaDetectada = -1;
 
-  for (int i = 0; i < CANT_TECLAS; i++) {
+  for (int i=0; i<CANT_TECLAS; i++) {
     if (piano[i].estaPresionada()) {
       teclaDetectada = i;
       break;
@@ -229,14 +228,14 @@ void actualizarOctava(int nuevaOctava) {
   // 2. Calculamos el factor de octava 2^k iterativamente
   float factorOctava = 1.0;
   if (octavaActual > 0) {
-    for (int k = 0; k < octavaActual; k++) factorOctava *= 2.0;
+    for (int k=0; k<octavaActual; k++) factorOctava *= 2.0;
   } else if (octavaActual < 0) {
-    for (int k = 0; k < -octavaActual; k++) factorOctava /= 2.0;
+    for (int k=0; k<-octavaActual; k++) factorOctava /= 2.0;
   }
 
   // 3. Generamos f(n, k) = (f0 * 2^k) * r^n para cada una de las 13 teclas
   float frecNota = FREC_BASE_DO4 * factorOctava;
-  for (int i = 0; i < CANT_TECLAS; i++) {
+  for (int i=0; i<CANT_TECLAS; i++) {
     frecuenciasTeoricas[i] = frecNota;
     unsigned int frecEntera = (unsigned int)(frecNota + 0.5); // Redondeo al entero más cercano
     piano[i].cambiarFrecuencia(frecEntera);
